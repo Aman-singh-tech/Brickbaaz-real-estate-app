@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { Logo, Icon } from "@/components/ui";
 import CustomerNavigation from "@/components/CustomerNavigation";
 import DesktopNavigation from "@/components/DesktopNavigation";
-import { ThemeControl } from "@/components/CustomerExperience";
 import PurposeToggle from "@/components/PurposeToggle";
 import { getBuyer } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -34,7 +33,6 @@ export default async function TopBar() {
       <span className="flex-1" />
       <DesktopNavigation />
       <PurposeToggle value={purpose} />
-      <ThemeControl />
       <Link
         href="/notifications"
         aria-label="Notifications"
