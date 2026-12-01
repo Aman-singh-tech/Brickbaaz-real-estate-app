@@ -378,15 +378,6 @@ export default async function Explore({ searchParams }) {
                 <p className="mt-2 text-sm">{business.hours}</p>
               </div>
             )}
-            {business.phone && (
-              <a
-                href={`tel:+${business.phone.number}`}
-                className="mt-5 flex items-center gap-3 text-sm font-bold"
-              >
-                <Icon name="phone" className="h-5 w-5 text-brand" />
-                {business.phone.label}
-              </a>
-            )}
             {business.email && (
               <a
                 href={`mailto:${business.email}`}
@@ -395,14 +386,12 @@ export default async function Explore({ searchParams }) {
                 {business.email}
               </a>
             )}
-            {business.whatsapp && (
+            {business.email && (
               <a
-                href={`https://wa.me/${business.whatsapp}?text=${encodeURIComponent("Hi, I would like property assistance from Brickbaaz.")}`}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`mailto:${business.email}?subject=${encodeURIComponent("Property enquiry - Brickbaaz")}`}
                 className={btn("soft", "mt-5")}
               >
-                WhatsApp us <Icon name="chat" className="h-4 w-4" />
+                Email your enquiry <span aria-hidden="true">→</span>
               </a>
             )}
           </div>
