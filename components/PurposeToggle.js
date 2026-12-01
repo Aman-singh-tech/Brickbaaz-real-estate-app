@@ -25,6 +25,14 @@ export default function PurposeToggle({ value }) {
         pending && "opacity-70",
       )}
     >
+      <Link
+        href="/"
+        aria-current={path === "/" ? "page" : undefined}
+        onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
+        className="rounded-full px-2 py-1.5 text-navy min-[1100px]:hidden"
+      >
+        Home
+      </Link>
       {[
         ["sale", "Buy"],
         ["rent", "Rent"],
