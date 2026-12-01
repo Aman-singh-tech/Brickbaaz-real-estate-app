@@ -3,32 +3,17 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-export function ThemeControl() {
-  const select = useRef(null);
-  useEffect(() => {
-    try { select.current.value = localStorage.getItem("bb-theme") || "auto"; } catch {}
-  }, []);
-  return <label className="theme-control"><span className="sr-only">Appearance</span><select ref={select} defaultValue="auto" aria-label="Appearance" onChange={e => {
-    try { localStorage.setItem("bb-theme", e.target.value); } catch {}
-    window.dispatchEvent(new CustomEvent("bb-theme-change", { detail: e.target.value }));
-  }}><option value="auto">Auto theme</option><option value="light">Day theme</option><option value="dark">Night theme</option></select></label>;
-}
-
 export default function CustomerExperience({ children }) {
   const root = useRef(null);
   const path = usePathname();
   useEffect(() => {
-    let preference = "auto";
-    try { preference = localStorage.getItem("bb-theme") || "auto"; } catch {}
     const apply = () => {
       const hour = new Date().getHours();
-      root.current.dataset.theme = preference === "dark" || (preference === "auto" && (hour < 7 || hour >= 19)) ? "dark" : "light";
+      if (root.current) root.current.dataset.theme = hour < 7 || hour >= 19 ? "dark" : "light";
     };
-    const change = e => { preference = e.detail; apply(); };
     apply();
     const timer = setInterval(apply, 60000);
-    window.addEventListener("bb-theme-change", change);
-    return () => { clearInterval(timer); window.removeEventListener("bb-theme-change", change); };
+    return () => clearInterval(timer);
   }, []);
   useEffect(() => {
     const observed = new WeakSet();
