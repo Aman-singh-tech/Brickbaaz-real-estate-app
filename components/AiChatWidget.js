@@ -154,7 +154,7 @@ export default function AiChatWidget() {
         aria-expanded={open}
         className={`fixed bottom-24 right-6 z-40 rounded-full border border-brand bg-navy px-5 py-3 text-sm font-bold text-white shadow-xl ${formFocused ? "invisible" : ""}`}
       >
-        Chat with Bricko
+        Chat with Sara
       </button>
       <dialog
         ref={dialog}
