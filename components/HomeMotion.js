@@ -1,10 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { Icon } from "@/components/ui";
+import { useEffect, useRef } from "react";
 
 export default function HomeMotion({ children }) {
   const root = useRef(null);
-  const [showTop, setShowTop] = useState(false);
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const animations = new Set();
@@ -46,20 +44,14 @@ export default function HomeMotion({ children }) {
     root.current
       .querySelectorAll("[data-reveal]")
       .forEach((section) => observer.observe(section));
-    const scroll = () => {
-      setShowTop(window.scrollY > 600);
-    };
     const preference = () => {
       if (reduced.matches)
         animations.forEach((animation) => animation.cancel());
     };
-    scroll();
-    window.addEventListener("scroll", scroll, { passive: true });
     reduced.addEventListener("change", preference);
     return () => {
       observer.disconnect();
       animations.forEach((animation) => animation.cancel());
-      window.removeEventListener("scroll", scroll);
       reduced.removeEventListener("change", preference);
     };
   }, []);
@@ -70,24 +62,6 @@ export default function HomeMotion({ children }) {
       className="home-page space-y-12 px-4 pb-0 pt-6 md:space-y-20"
     >
       {children}
-      {showTop && (
-        <button
-          type="button"
-          aria-label="Back to top"
-          onClick={() => {
-            window.scrollTo({
-              top: 0,
-              behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-                .matches
-                ? "instant"
-                : "smooth",
-            });
-          }}
-          className="back-to-top fixed bottom-5 right-5 z-20 grid h-11 w-11 place-items-center rounded-full bg-navy text-white shadow-xl hover:bg-brand"
-        >
-          <Icon name="back" className="h-5 w-5 rotate-90" />
-        </button>
-      )}
     </div>
   );
 }

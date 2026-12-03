@@ -5,17 +5,13 @@ import HomeLoanCalculator from "@/components/HomeLoanCalculator";
 import Link from "next/link";
 import { getPurpose, getCity } from "@/components/TopBar";
 import PropertyCard from "@/components/PropertyCard";
-import ProjectCard from "@/components/projects/ProjectCard";
-import TestimonialCard from "@/components/TestimonialCard";
 import InterestForm from "@/components/InterestForm";
 import HomeMotion from "@/components/HomeMotion";
 import Hero from "@/components/Hero";
 import { Card, Icon, Logo, SectionTitle, btn } from "@/components/ui";
-import { prisma } from "@/lib/prisma";
-import { projectInclude } from "@/lib/projects";
 import { businessInfo } from "@/lib/business";
 import { TYPE_LABEL, cityLabel, imgUrl } from "@/lib/format";
-import { CUSTOMER_CITIES, cityWhere } from "@/lib/city";
+import { CUSTOMER_CITIES } from "@/lib/city";
 import { categoryCounts, featured, savedIds } from "@/lib/properties";
 import { getBuyer } from "@/lib/auth";
 
@@ -27,28 +23,6 @@ const CATS = [
   ["COMMERCIAL", "calc"],
   ["PLOT", "map"],
   ["FARM_HOUSE", "home"],
-];
-const STEPS = [
-  [
-    "Explore your options",
-    "Browse properties and projects. Check the photos, location, price and available details.",
-    "search",
-  ],
-  [
-    "Send an enquiry",
-    "Tell us what interests you and leave your contact details. No account is needed for an interest enquiry.",
-    "chat",
-  ],
-  [
-    "Speak to our team",
-    "Discuss your budget, questions and preferred next steps with the Brickbaaz property desk.",
-    "phone",
-  ],
-  [
-    "Visit the property",
-    "Request a visit and coordinate a suitable time with our team before making your decision.",
-    "map",
-  ],
 ];
 function Heading({ eyebrow, title, children }) {
   return (
@@ -69,21 +43,10 @@ export default async function Explore({ searchParams }) {
     getBuyer(),
     searchParams,
   ]);
-  const [counts, items, saved, projects, stories] = await Promise.all([
+  const [counts, items, saved] = await Promise.all([
     categoryCounts(purpose === "rent" ? "RENT" : "SALE", city),
     featured(purpose === "rent" ? "RENT" : "SALE", city, 6),
     savedIds(user?.id),
-    prisma.project.findMany({
-      where: { status: "PUBLISHED", ...cityWhere(city) },
-      include: projectInclude,
-      orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-      take: 3,
-    }),
-    prisma.testimonial.findMany({
-      where: { published: true },
-      orderBy: [{ sort: "asc" }, { createdAt: "desc" }],
-      take: 3,
-    }),
   ]);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const business = businessInfo();
@@ -251,93 +214,10 @@ export default async function Explore({ searchParams }) {
         <HomeLoanCalculator />
       </section>
 
-      <section id="projects" data-reveal className="home-section space-y-6">
-        <Heading eyebrow="NEW POSSIBILITIES" title="Explore builder projects">
-          Compare project locations, available configurations and starting
-          prices, then open the project for more details.
-        </Heading>
-        {projects.length ? (
-          <div className="home-scroll-grid project-grid">
-            {projects.map((p) => (
-              <ProjectCard key={p.id} project={p} />
-            ))}
-          </div>
-        ) : (
-          <Card className="!p-8 text-sm text-mute">
-            Published builder projects will appear here as they become
-            available.
-          </Card>
-        )}
-        <Link href="/projects" className={btn("soft")}>
-          View all projects <span aria-hidden="true">→</span>
-        </Link>
-      </section>
 
       <BankingPartners />
 
-      <section
-        id="how-it-works"
-        data-reveal
-        className="home-section rounded-[32px] bg-navy p-6 text-white md:p-10"
-      >
-        <p className="home-eyebrow !text-[#f2bc87]">HOW IT WORKS</p>
-        <h2 className="home-heading mt-3 !text-white">
-          From browsing to a better-informed decision.
-        </h2>
-        <div className="mt-9 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(([title, body, icon], i) => (
-            <div key={title} className="relative border-t border-white/15 pt-6">
-              <div className="mb-5 flex items-center justify-between">
-                <span className="text-3xl font-extrabold text-[#f2bc87]">
-                  0{i + 1}
-                </span>
-                <Icon name={icon} className="h-6 w-6 text-white/60" />
-              </div>
-              <h3 className="text-base font-bold">{title}</h3>
-              <p className="mt-3 text-sm leading-7 text-white/65">{body}</p>
-            </div>
-          ))}
-        </div>
-        <a
-          href="#properties"
-          className="mt-8 inline-flex rounded-xl bg-white px-5 py-3 text-sm font-bold text-navy hover:bg-brand-soft"
-        >
-          Start exploring →
-        </a>
-      </section>
 
-      <section id="experiences" data-reveal className="home-section space-y-6">
-        <Heading
-          eyebrow="CUSTOMER EXPERIENCES"
-          title="Stories behind the next move."
-        >
-          Feedback, photos and video experiences shared by Brickbaaz customers.
-        </Heading>
-        {stories.length ? (
-          <div className="home-scroll-grid project-grid">
-            {stories.map((t) => (
-              <TestimonialCard key={t.id} item={t} />
-            ))}
-          </div>
-        ) : (
-          <Card className="!p-8">
-            <p className="text-base font-bold">Your experience matters.</p>
-            <p className="mt-2 text-sm leading-7 text-mute">
-              Customer stories will appear here when they are published. Have
-              feedback to share? Let our team know.
-            </p>
-            <a
-              href="#contact"
-              className="mt-4 inline-block text-sm font-bold text-brand"
-            >
-              Get in touch →
-            </a>
-          </Card>
-        )}
-        <Link href="/testimonials" className={btn("soft")}>
-          View customer stories →
-        </Link>
-      </section>
 
       <section
         id="contact"
@@ -436,7 +316,7 @@ export default async function Explore({ searchParams }) {
             <h2 className="text-sm font-bold">Brickbaaz</h2>
             <div className="mt-4 flex flex-col gap-3 text-sm text-white/65">
               <Link href="/about">About us</Link>
-              <a href="#experiences">Customer experiences</a>
+              <Link href="/testimonials">Customer experiences</Link>
               <a href="#contact">Contact & support</a>
               <Link href="/privacy">Privacy Policy</Link>
               <Link href="/terms">Terms & Conditions</Link>

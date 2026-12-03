@@ -146,7 +146,7 @@ export default function CustomerNavigation() {
           ].map(([label, id]) => (
             <Link
               key={id}
-              href={id === "about" ? "/about" : id === "our-services" ? "/services" : path === "/" ? `#${id}` : `/#${id}`}
+              href={id === "about" ? "/about" : id === "our-services" ? "/services" : id === "projects" ? "/projects" : id === "how-it-works" ? "/how-it-works" : id === "experiences" ? "/testimonials" : path === "/" ? `#${id}` : `/#${id}`}
               onClick={close}
             >
               {label}
