@@ -1,12 +1,23 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { Icon, cx } from "@/components/ui";
+
+const subscribe = (listener) => {
+  const media = window.matchMedia("(max-width: 767px)");
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+};
+const mobileSnapshot = () => window.matchMedia("(max-width: 767px)").matches;
+const serverSnapshot = () => false;
 
 export default function SearchToolbar() {
   const router = useRouter();
   const sp = useSearchParams();
-  const view = sp.get("view") ?? "list";
+  const mobile = useSyncExternalStore(subscribe, mobileSnapshot, serverSnapshot);
+  const requested = sp.get("view");
+  const view = ["grid", "map", "list"].includes(requested) ? requested : mobile ? "grid" : "list";
   const set = (k, v) => {
     const q = new URLSearchParams(sp.toString());
     if (v) q.set(k, v);
@@ -25,7 +36,7 @@ export default function SearchToolbar() {
         </select>
       </label>
       {[["list", "list"], ["grid", "grid"], ["map", "map"]].map(([v, icon]) => (
-        <button key={v} type="button" onClick={() => set("view", v === "list" ? "" : v)} aria-label={`${v} view`} aria-pressed={view === v} className={cx("grid h-9 w-9 place-items-center rounded-xl", view === v ? "bg-navy text-white" : "bg-white border border-line")}>
+        <button key={v} type="button" onClick={() => set("view", v)} aria-label={`${v} view`} aria-pressed={view === v} className={cx("grid h-9 w-9 place-items-center rounded-xl", view === v ? "bg-navy text-white" : "bg-white border border-line")}>
           <Icon name={icon} className="h-4 w-4" />
         </button>
       ))}

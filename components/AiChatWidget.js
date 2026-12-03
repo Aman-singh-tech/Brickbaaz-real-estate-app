@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Icon } from "@/components/ui";
 import InterestForm from "@/components/InterestForm";
 import ChatVoiceInput from "@/components/ChatVoiceInput";
 import { redactChatContact } from "@/lib/chat-input";
@@ -64,7 +65,7 @@ export default function AiChatWidget() {
     const update = () =>
       setFormFocused(
         Boolean(
-          document.activeElement?.closest("form") &&
+          document.activeElement?.closest("form, dialog[open]") &&
           !dialog.current?.contains(document.activeElement),
         ),
       );
@@ -152,9 +153,12 @@ export default function AiChatWidget() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`fixed bottom-24 right-6 z-40 rounded-full border border-brand bg-navy px-5 py-3 text-sm font-bold text-white shadow-xl ${formFocused ? "invisible" : ""}`}
+        aria-label="Chat with Vani"
+        className={`fixed right-4 z-40 flex h-[52px] w-[52px] items-center justify-center gap-2 rounded-full border border-brand bg-navy text-sm font-bold text-white shadow-xl transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:right-6 md:h-11 md:w-auto md:px-4 ${formFocused ? "invisible" : ""}`}
+        style={{ bottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
       >
-        Chat with Sara
+        <Icon name="chat" className="h-6 w-6 md:h-4 md:w-4" />
+        <span className="hidden md:inline">Ask Vani</span>
       </button>
       <dialog
         ref={dialog}
@@ -167,7 +171,7 @@ export default function AiChatWidget() {
           <header className="flex items-center justify-between gap-4 border-b border-line bg-navy p-5 text-white">
             <div>
               <h2 id="bb-ai-title" className="text-lg font-bold">
-                Bricko
+                Vani
               </h2>
               <p className="mt-1 text-xs text-white/70">
                 Brickbaaz AI assistant

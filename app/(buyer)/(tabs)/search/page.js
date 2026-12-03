@@ -18,12 +18,32 @@ export default async function SearchPage({ searchParams }) {
   const sp = await searchParams;
   const [purpose, cookieCity, user] = await Promise.all([getPurpose(), getCity(), getBuyer()]);
   const f = parseFilters({ ...sp, city: DEFAULT_CITY }, { p: purpose, city: cookieCity });
-  const view = sp.view === "grid" || sp.view === "map" ? sp.view : "list";
+  const view = ["grid", "map", "list"].includes(sp.view) ? sp.view : "auto";
   const { items, total } = await searchProperties(view === "map" ? { ...f, limit: 100 } : f);
   const saved = await savedIds(user?.id);
 
   const more = new URLSearchParams(Object.entries(sp).filter(([, v]) => typeof v === "string"));
   more.set("limit", String(f.limit + PAGE));
+
+  const compactCards = (
+    <div className="grid grid-cols-2 gap-3">
+      {items.map((p) => (
+        <div key={p.id} className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="absolute right-2 top-2 z-10">
+            <SaveButton propertyId={p.id} initial={saved.has(p.id)} className="!h-8 !w-8" />
+          </div>
+          <Link href={`/property/${p.id}`} className="block">
+            <Cover property={p} className="aspect-[1.4] !rounded-none" />
+            <div className="p-2.5">
+              <p className="text-[15px] font-extrabold">{formatPrice(p)}{p.purpose === "RENT" && <span className="text-[10px] text-mute">/mo</span>}</p>
+              <p className="truncate text-xs font-bold">{p.title}</p>
+              <p className="truncate text-[11px] text-mute">{bhkLabel(p)} · {p.locality}</p>
+            </div>
+          </Link>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className="space-y-3 px-4 pb-8 pt-4">
@@ -64,6 +84,15 @@ export default async function SearchPage({ searchParams }) {
             </div>
           ))}
         </div>
+      ) : view === "auto" ? (
+        <>
+          <div className="md:hidden">{compactCards}</div>
+          <div className="hidden md:block">
+            <div className="property-grid space-y-4">
+              {items.map((p) => <PropertyCard key={p.id} property={p} saved={saved.has(p.id)} />)}
+            </div>
+          </div>
+        </>
       ) : (
         <div className="property-grid space-y-4">
           {items.map((p) => (
