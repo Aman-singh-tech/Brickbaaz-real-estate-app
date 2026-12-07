@@ -1,3 +1,4 @@
+import CompactPropertyCard from "@/components/CompactPropertyCard";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getPurpose, getCity } from "@/components/TopBar";
@@ -27,21 +28,7 @@ export default async function SearchPage({ searchParams }) {
 
   const compactCards = (
     <div className="grid grid-cols-2 gap-3">
-      {items.map((p) => (
-        <div key={p.id} className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-white">
-          <div className="absolute right-2 top-2 z-10">
-            <SaveButton propertyId={p.id} initial={saved.has(p.id)} className="!h-8 !w-8" />
-          </div>
-          <Link href={`/property/${p.id}`} className="block">
-            <Cover property={p} className="aspect-[1.4] !rounded-none" />
-            <div className="p-2.5">
-              <p className="text-[15px] font-extrabold">{formatPrice(p)}{p.purpose === "RENT" && <span className="text-[10px] text-mute">/mo</span>}</p>
-              <p className="truncate text-xs font-bold">{p.title}</p>
-              <p className="truncate text-[11px] text-mute">{bhkLabel(p)} · {p.locality}</p>
-            </div>
-          </Link>
-        </div>
-      ))}
+      {items.map((p) => <CompactPropertyCard key={p.id} property={p} saved={saved.has(p.id)} />)}
     </div>
   );
 

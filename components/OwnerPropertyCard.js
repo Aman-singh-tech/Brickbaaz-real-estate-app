@@ -12,6 +12,7 @@ import {
 } from "@/app/actions/owner";
 import { formatPrice, STATUS_LABEL, perSqft } from "@/lib/format";
 import { Cover } from "@/components/PropertyCard";
+import DownloadPropertyPhotos from "@/components/DownloadPropertyPhotos";
 
 const TONE = {
   ACTIVE: "ok",
@@ -51,6 +52,7 @@ export default function OwnerPropertyCard({ p, inquiries }) {
       >
         <Cover property={p} className="h-36" />
       </Link>
+      <DownloadPropertyPhotos propertyId={p.id} title={p.title} hasPhotos={Boolean(p.media?.some((m) => m.kind === "IMAGE"))} />
       <div className="flex items-center gap-2">
         <Pill tone={TONE[p.status]}>
           {p.status === "ACTIVE" ? "● " : ""}

@@ -5,6 +5,7 @@ import HomeLoanCalculator from "@/components/HomeLoanCalculator";
 import Link from "next/link";
 import { getPurpose, getCity } from "@/components/TopBar";
 import PropertyCard from "@/components/PropertyCard";
+import CompactPropertyCard from "@/components/CompactPropertyCard";
 import InterestForm from "@/components/InterestForm";
 import HomeMotion from "@/components/HomeMotion";
 import Hero from "@/components/Hero";
@@ -186,11 +187,20 @@ export default async function Explore({ searchParams }) {
           </span>
         </div>
         {items.length ? (
-          <div className="home-scroll-grid property-grid">
-            {items.map((p) => (
-              <PropertyCard key={p.id} property={p} saved={saved.has(p.id)} />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 gap-3 md:hidden" data-mobile-featured>
+              {items.map((p) => (
+                <CompactPropertyCard key={p.id} property={p} saved={saved.has(p.id)} />
+              ))}
+            </div>
+            <div className="hidden md:block">
+              <div className="home-scroll-grid property-grid">
+                {items.map((p) => (
+                  <PropertyCard key={p.id} property={p} saved={saved.has(p.id)} />
+                ))}
+              </div>
+            </div>
+          </>
         ) : (
           <Card className="!p-8 text-center text-sm text-mute">
             No {purpose === "rent" ? "rental" : "sale"} listings are available
